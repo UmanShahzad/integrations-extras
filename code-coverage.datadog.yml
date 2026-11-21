@@ -242,6 +242,9 @@ services:
 - id: vespa
   paths:
   - vespa/datadog_checks/vespa/
+- id: vpndetection
+  paths:
+  - vpndetection/datadog_checks/vpndetection/
 - id: warpstream
   paths:
   - warpstream/datadog_checks/warpstream/

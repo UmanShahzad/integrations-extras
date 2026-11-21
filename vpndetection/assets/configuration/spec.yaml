@@ -1,0 +1,78 @@
+name: VPNDetection
+files:
+- name: vpndetection.yaml
+  options:
+  - template: init_config
+    options:
+    - template: init_config/default
+  - template: instances
+    options:
+    - name: datadog_app_key
+      required: true
+      secret: true
+      description: |
+        A Datadog application key that can read logs (the `logs_read_data` permission).
+        The check uses it to find the IP addresses in your logs.
+      value:
+        type: string
+        example: <DATADOG_APP_KEY>
+    - name: datadog_api_key
+      secret: true
+      description: |
+        The Datadog API key sent with each log query. Defaults to the Agent's own `api_key`.
+      value:
+        type: string
+        example: <DATADOG_API_KEY>
+    - name: datadog_site
+      description: |
+        Your Datadog site, such as `datadoghq.eu` or `us5.datadoghq.com`. Defaults to the Agent's own `site`.
+      value:
+        type: string
+        example: <DATADOG_SITE>
+    - name: vpndetection_api_key
+      secret: true
+      description: |
+        Your VPNDetection API key, from https://app.vpndetection.io. Without one, each address is answered
+        with VPN, Tor, relay and bot detection, its country and its network. A paid plan adds proxy, hosting
+        and CDN detection and the provider behind each detection, and lets the check look up
+        1000 addresses per request.
+      value:
+        type: string
+        example: <VPNDETECTION_API_KEY>
+    - name: query
+      description: |
+        A log search query that narrows the logs scanned for addresses, such as `service:web env:prod`.
+      value:
+        type: string
+        example: '*'
+    - name: ip_attributes
+      description: |
+        The log attributes holding the addresses to look up. Each one must be a facet.
+      value:
+        type: array
+        items:
+          type: string
+        example:
+          - network.client.ip
+    - name: cache_ttl
+      description: |
+        How many seconds an address's answer is kept before the address is looked up again.
+      value:
+        type: integer
+        example: 86400
+    - name: max_lookups_per_run
+      description: |
+        The most addresses looked up in one run. Addresses left over are looked up first in the next run.
+      value:
+        type: integer
+        example: 1000
+    - template: instances/default
+      overrides:
+        min_collection_interval.value.example: 60
+        min_collection_interval.enabled: true
+  - template: logs
+    required: true
+    example:
+    - type: integration
+      source: vpndetection
+      service: vpndetection
