@@ -6,7 +6,7 @@
 
 This check finds the client IP addresses in your Datadog logs and looks each one up with VPNDetection once a day. For every address it sends one log with the source `vpndetection`, holding the answer under `vpndetection` and the address under the attribute it was found in, `network.client.ip` by default. Alert on those logs like any other, and click an address to see every log it sent.
 
-No VPNDetection API key is needed. Without one, each address gets VPN, Tor, relay and bot detection, its country and its network ([terms][2], [privacy][3]). A paid plan adds residential, datacenter, mobile and public proxy detection, hosting and CDN detection, and the provider behind each detection.
+It works without a VPNDetection API key, unlimited, with Tor and relay detection, each address's country and its network ([terms][2], [privacy][3]). VPN detection takes a key, and a free one keeps it, with no card. A paid plan adds bot detection, residential, datacenter, mobile and public proxy detection, hosting and CDN detection, and the provider behind each detection. An answer without the VPN flag says the VPN was not checked, never that there is none.
 
 ## Setup
 
@@ -47,7 +47,7 @@ For Agent v7.21+ / v6.21+, follow the instructions below to install the VPNDetec
        service: vpndetection
    ```
 
-   The check sends the Agent's own API key and reads the Agent's own site, unless you set `datadog_api_key` and `datadog_site`. To narrow the logs it scans, set `query`, such as `service:web env:prod`. To look up addresses in other attributes, list them in `ip_attributes`; each one must be a [facet][8]. Set `vpndetection_api_key` to use a [paid plan][9].
+   The check sends the Agent's own API key and reads the Agent's own site, unless you set `datadog_api_key` and `datadog_site`. To narrow the logs it scans, set `query`, such as `service:web env:prod`. To look up addresses in other attributes, list them in `ip_attributes`; each one must be a [facet][8]. Set `vpndetection_api_key` to your VPNDetection key: a free one keeps the VPN flag, and a [paid plan][9] adds the rest.
 
 4. [Restart the Agent][10].
 

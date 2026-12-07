@@ -31,9 +31,9 @@ instances:
 
     ## @param vpndetection_api_key - string - optional
     ## Your VPNDetection API key, from https://app.vpndetection.io. Without one, each address is answered
-    ## with VPN, Tor, relay and bot detection, its country and its network. A paid plan adds proxy, hosting
-    ## and CDN detection and the provider behind each detection, and lets the check look up
-    ## 1000 addresses per request.
+    ## with Tor and relay detection, its country and its network. VPN detection takes a key, a free one
+    ## included. A paid plan adds bot, proxy, hosting and CDN detection and the provider behind each
+    ## detection, and lets the check look up 1000 addresses per request.
     #
     # vpndetection_api_key: <VPNDETECTION_API_KEY>
 

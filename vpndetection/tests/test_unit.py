@@ -362,6 +362,15 @@ def test_a_keyless_vpn_log_marks_what_it_could_not_check():
     assert log['vpndetection']['asn']['asn'] == 9009
 
 
+def test_a_missing_vpn_flag_reads_as_unchecked_never_clean():
+    answer = {key: value for key, value in fixture('vpn_paid.json').items() if key not in ('is_vpn', 'vpn')}
+    answer.update(is_hosting=False, hosting={})
+    log = to_log(answer, ['network.client.ip'], START)
+    assert log['message'] == f'{VPN}: no Tor or relay detected, VPN not checked'
+    assert log['status'] == 'info'
+    assert log['vpndetection']['partial'] is True
+
+
 def test_a_clean_paid_answer():
     answer = dict(fixture('vpn_paid.json'), is_vpn=False, vpn={}, is_hosting=False, hosting={})
     log = to_log(answer, ['network.client.ip'], START)

@@ -39,6 +39,8 @@ LABELS = {
 }
 # A plan without these flags leaves them out: a missing flag means unchecked, never clean.
 PAID_FLAGS = ('is_hosting', 'is_cdn', 'is_resproxy', 'is_dcproxy', 'is_mobproxy', 'is_pubproxy')
+# The VPN flag takes a key, a free one included, so a lookup without one can leave it out too.
+CHECKED_FLAGS = ('is_vpn',) + PAID_FLAGS
 
 
 class VpndetectionCheck(AgentCheck, ConfigMixin):
@@ -233,7 +235,7 @@ def addresses(value):
 def to_log(answer, attributes, now):
     """The log for one address: the answer under `vpndetection`, the address under each of its attributes."""
     detail = prune(answer)
-    detail['partial'] = any(not isinstance(answer.get(flag), bool) for flag in PAID_FLAGS)
+    detail['partial'] = any(not isinstance(answer.get(flag), bool) for flag in CHECKED_FLAGS)
     labels = []
     for name, label in LABELS.items():
         if answer.get('is_' + name) is True:
@@ -241,6 +243,8 @@ def to_log(answer, attributes, now):
             labels.append(f'{label} ({provider})' if provider else label)
     if labels:
         summary = ', '.join(labels)
+    elif not isinstance(answer.get('is_vpn'), bool):
+        summary = 'no Tor or relay detected, VPN not checked'
     else:
         summary = 'no VPN, Tor or relay detected' if detail['partial'] else 'nothing detected'
     anonymized = any(answer.get('is_' + name) is True for name in ANONYMIZERS)
