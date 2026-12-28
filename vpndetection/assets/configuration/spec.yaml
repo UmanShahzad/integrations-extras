@@ -32,10 +32,10 @@ files:
     - name: vpndetection_api_key
       secret: true
       description: |
-        Your VPNDetection API key, from https://app.vpndetection.io. Without one, each address is answered
-        with Tor and relay detection, its country and its network. VPN detection takes a key, a free one
-        included. A paid plan adds bot, proxy, hosting and CDN detection and the provider behind each
-        detection, and lets the check look up 1000 addresses per request.
+        Your VPNDetection API key, from https://app.vpndetection.io. The check works without one, answering
+        each address with Tor and relay detection, its country and its network. VPN detection takes a key,
+        a free one included. A paid plan adds bot, proxy, hosting and CDN detection and the provider behind
+        each detection, and lets the check look up 1000 addresses per request.
       value:
         type: string
         example: <VPNDETECTION_API_KEY>

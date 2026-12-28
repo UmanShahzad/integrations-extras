@@ -1,3 +1,4 @@
+import logging
 import os
 
 import pytest
@@ -140,6 +141,65 @@ def test_a_lookup_rate_limit_keeps_the_rest_for_later(dd_run_check, agent, apis,
     clock.now += 60
     dd_run_check(check)
     assert [log['network']['client']['ip'] for log in sent(agent, check)] == [TOR, VPN]
+
+
+def said(caplog, words):
+    return [
+        (r.levelno, r.getMessage()) for r in caplog.records if r.levelno >= logging.WARNING and words in r.getMessage()
+    ]
+
+
+def test_a_429_with_retry_after_is_a_rate_limit(dd_run_check, agent, apis, clock, instance, caplog):
+    apis.buckets['@network.client.ip'] = [TOR]
+    apis.lookup_status = 429
+    dd_run_check(VpndetectionCheck('vpndetection', {}, [instance]))
+
+    [(level, message)] = said(caplog, 'rate limited')
+    assert level == logging.WARNING
+    assert 'retrying in 30 seconds' in message
+    assert said(caplog, 'quota') == []
+
+
+def test_a_used_up_quota_is_said_once_until_lookups_answer_again(dd_run_check, agent, apis, clock, instance, caplog):
+    apis.buckets['@network.client.ip'] = [TOR]
+    apis.lookup_status = 429
+    apis.refusal_headers = {}
+    check = VpndetectionCheck('vpndetection', {}, [instance])
+
+    dd_run_check(check)
+    clock.now += 60
+    dd_run_check(check)
+    [(level, _)] = said(caplog, 'quota is used up')
+    assert level == logging.ERROR
+    assert said(caplog, 'rate limited') == []
+    assert sent(agent, check) == []
+
+    apis.lookup_status = 200
+    clock.now += 60
+    dd_run_check(check)
+    assert len(sent(agent, check)) == 1
+
+    apis.lookup_status = 429
+    apis.buckets['@network.client.ip'] = [VPN]
+    clock.now += 60
+    dd_run_check(check)
+    assert len(said(caplog, 'quota is used up')) == 2
+
+
+def test_a_batch_past_the_quota_says_so_once(dd_run_check, agent, apis, clock, keyed_instance, caplog):
+    apis.buckets['@network.client.ip'] = [VPN, TOR]
+    apis.batch_errors = {TOR: {'status': 429, 'error': 'turn on overage in Billing'}}
+    check = VpndetectionCheck('vpndetection', {}, [keyed_instance])
+
+    dd_run_check(check)
+    clock.now += 60
+    dd_run_check(check)
+
+    [(level, message)] = said(caplog, 'quota is used up')
+    assert level == logging.ERROR
+    assert 'turn on overage in Billing' in message
+    assert [log['network']['client']['ip'] for log in sent(agent, check)] == [VPN]
+    assert list(check._state['pending']) == [TOR]
 
 
 def test_a_datadog_rate_limit_skips_the_run_and_keeps_the_window(dd_run_check, agent, apis, clock, instance):
@@ -377,6 +437,26 @@ def test_a_clean_paid_answer():
     assert log['message'] == f'{VPN}: nothing detected'
     assert log['status'] == 'info'
     assert log['vpndetection']['partial'] is False
+
+
+def test_an_isp_proxy_is_named_and_warned_about():
+    detail = {'provider': 'brightdata', 'provider_name': 'Bright Data', 'confidence': 'high'}
+    answer = dict(fixture('vpn_paid.json'), is_vpn=False, vpn={}, is_hosting=False, hosting={})
+    answer.update(is_ispproxy=True, ispproxy=detail)
+    log = to_log(answer, ['network.client.ip'], START)
+    assert log['message'] == f'{VPN}: ISP proxy (Bright Data)'
+    assert log['status'] == 'warning'
+    assert log['vpndetection']['ispproxy'] == detail
+    assert log['vpndetection']['partial'] is False
+
+
+def test_an_answer_without_the_isp_proxy_flag_is_never_clean():
+    answer = dict(fixture('vpn_paid.json'), is_vpn=False, vpn={}, is_hosting=False, hosting={})
+    del answer['is_ispproxy'], answer['ispproxy']
+    log = to_log(answer, ['network.client.ip'], START)
+    assert log['message'] == f'{VPN}: no VPN, Tor or relay detected'
+    assert log['vpndetection']['partial'] is True
+    assert 'is_ispproxy' not in log['vpndetection']
 
 
 @pytest.mark.skipif(not os.environ.get('VPNDETECTION_LIVE'), reason='VPNDETECTION_LIVE=1 calls the live API')

@@ -6,7 +6,7 @@
 
 This check finds the client IP addresses in your Datadog logs and looks each one up with VPNDetection once a day. For every address it sends one log with the source `vpndetection`, holding the answer under `vpndetection` and the address under the attribute it was found in, `network.client.ip` by default. Alert on those logs like any other, and click an address to see every log it sent.
 
-It works without a VPNDetection API key, unlimited, with Tor and relay detection, each address's country and its network ([terms][2], [privacy][3]). VPN detection takes a key, and a free one keeps it, with no card. A paid plan adds bot detection, residential, datacenter, mobile and public proxy detection, hosting and CDN detection, and the provider behind each detection. An answer without the VPN flag says the VPN was not checked, never that there is none.
+It works without a VPNDetection API key, with Tor and relay detection, each address's country and its network ([terms][2], [privacy][3]). VPN detection takes a key, and a free one keeps it, with no card. A paid plan adds bot detection, residential, datacenter, ISP, mobile and public proxy detection, hosting and CDN detection, and the provider behind each detection. An answer without the VPN flag says the VPN was not checked, never that there is none.
 
 ## Setup
 
@@ -68,7 +68,7 @@ The check sends one log for each public address it finds, at most once a day for
 | Attribute | Description |
 | --- | --- |
 | `vpndetection.is_vpn`, `vpndetection.is_tor`, `vpndetection.is_relay`, `vpndetection.is_bot` | Every answer. |
-| `vpndetection.is_resproxy`, `vpndetection.is_dcproxy`, `vpndetection.is_mobproxy`, `vpndetection.is_pubproxy`, `vpndetection.is_hosting`, `vpndetection.is_cdn` | Paid plans. |
+| `vpndetection.is_resproxy`, `vpndetection.is_dcproxy`, `vpndetection.is_mobproxy`, `vpndetection.is_ispproxy`, `vpndetection.is_pubproxy`, `vpndetection.is_hosting`, `vpndetection.is_cdn` | Paid plans. |
 | `vpndetection.vpn.provider_name`, `vpndetection.hosting.provider_name`, ... | The provider behind each detection, on paid plans. |
 | `vpndetection.partial` | `true` when the plan did not check for proxies, hosting and CDNs, so a missing flag never reads as a clean address. |
 | `vpndetection.location`, `vpndetection.asn`, `vpndetection.hostname` | Where the address is, the network that announces it, and its reverse DNS name. |

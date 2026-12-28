@@ -24,7 +24,7 @@ MAX_SEEN = 100000
 BATCH_SIZE = 1000
 LOOKUP_BUDGET = 45
 
-ANONYMIZERS = ('vpn', 'tor', 'relay', 'resproxy', 'dcproxy', 'mobproxy', 'pubproxy')
+ANONYMIZERS = ('vpn', 'tor', 'relay', 'resproxy', 'dcproxy', 'mobproxy', 'ispproxy', 'pubproxy')
 LABELS = {
     'vpn': 'VPN',
     'tor': 'Tor',
@@ -32,13 +32,22 @@ LABELS = {
     'resproxy': 'residential proxy',
     'dcproxy': 'datacenter proxy',
     'mobproxy': 'mobile proxy',
+    'ispproxy': 'ISP proxy',
     'pubproxy': 'public proxy',
     'hosting': 'hosting',
     'cdn': 'CDN',
     'bot': 'bot',
 }
 # A plan without these flags leaves them out: a missing flag means unchecked, never clean.
-PAID_FLAGS = ('is_hosting', 'is_cdn', 'is_resproxy', 'is_dcproxy', 'is_mobproxy', 'is_pubproxy')
+PAID_FLAGS = (
+    'is_hosting',
+    'is_cdn',
+    'is_resproxy',
+    'is_dcproxy',
+    'is_mobproxy',
+    'is_ispproxy',
+    'is_pubproxy',
+)
 # The VPN flag takes a key, a free one included, so a lookup without one can leave it out too.
 CHECKED_FLAGS = ('is_vpn',) + PAID_FLAGS
 
@@ -50,6 +59,7 @@ class VpndetectionCheck(AgentCheck, ConfigMixin):
         super().__init__(name, init_config, instances)
         self._state = None
         self._batch = True
+        self._quota_used_up = False
         self.check_initializations.append(self._configure)
 
     def check(self, _):
@@ -173,29 +183,48 @@ class VpndetectionCheck(AgentCheck, ConfigMixin):
         if not self._usable(response):
             return None
         data = response.json()
-        for address, error in (data.get('errors') or {}).items():
+        errors = data.get('errors') or {}
+        for address, error in errors.items():
             self.log.debug('VPNDetection could not look up %s: %s', address, error)
-        return data.get('results') or {}
+        results = data.get('results') or {}
+        # A batch that runs past the quota still answers 200, with a 429 for each address left out.
+        refused = [error for error in errors.values() if error.get('status') == 429]
+        if refused:
+            self._report_used_up_quota(refused[0].get('error'))
+        elif results:
+            self._quota_used_up = False
+        return results
 
     def _get(self, address):
         response = self.http.get(LOOKUP_URL + address, headers=self._lookup_headers, persist=True)
         if response.status_code == 400:
             return {'ip': address, 'is_bogon': True}
-        return response.json() if self._usable(response) else None
+        if not self._usable(response):
+            return None
+        self._quota_used_up = False
+        return response.json()
 
     def _usable(self, response):
         if response.status_code == 401:
             raise ConfigurationError('VPNDetection refused the API key: check `vpndetection_api_key`')
         if response.status_code == 429:
-            self.log.warning(
-                'VPNDetection rate limited the lookups, retrying in %s seconds',
-                response.headers.get('Retry-After', 'a few'),
-            )
+            # A rate limit says when to retry. A 429 without `Retry-After` is a used-up quota.
+            retry_after = response.headers.get('Retry-After')
+            if retry_after is None:
+                self._report_used_up_quota(response.text)
+            else:
+                self.log.warning('VPNDetection rate limited the lookups, retrying in %s seconds', retry_after)
             return False
         if response.status_code != 200:
             self.log.warning('VPNDetection lookup failed with %s: %s', response.status_code, response.text)
             return False
         return True
+
+    def _report_used_up_quota(self, reason):
+        # An error once, not at every run until the quota comes back.
+        report = self.log.debug if self._quota_used_up else self.log.error
+        report('VPNDetection lookup quota is used up, addresses wait for the next quota period: %s', reason)
+        self._quota_used_up = True
 
     # State kept between runs and Agent restarts
 

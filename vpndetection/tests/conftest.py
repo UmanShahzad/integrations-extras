@@ -89,6 +89,7 @@ class FakeApis:
         self.lookup_status = 200
         self.batch_status = 200
         self.batch_errors = {}
+        self.refusal_headers = {'Retry-After': '30'}
         self.status_by_address = {}
         self.meta_status = 'done'
         self.facet_key = None
@@ -106,7 +107,7 @@ class FakeApis:
             return self.batch(kwargs)
         status = self.status_by_address.get(parsed.path[1:], self.lookup_status)
         if status != 200:
-            return FakeResponse(status, {'error': 'refused'}, {'Retry-After': '30'})
+            return FakeResponse(status, {'error': 'refused'}, self.refusal_headers)
         return FakeResponse(200, self.answer(parsed.path[1:], kwargs))
 
     def aggregate(self, url, kwargs):
@@ -120,7 +121,7 @@ class FakeApis:
 
     def batch(self, kwargs):
         if self.batch_status != 200:
-            return FakeResponse(self.batch_status, {'error': 'refused'}, {'Retry-After': '30'})
+            return FakeResponse(self.batch_status, {'error': 'refused'}, self.refusal_headers)
         addresses = [address for address in kwargs['json']['ips'] if address not in self.batch_errors]
         results = {address: self.answer(address, kwargs) for address in addresses}
         return FakeResponse(200, {'results': results, 'errors': dict(self.batch_errors)})
