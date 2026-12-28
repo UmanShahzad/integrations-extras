@@ -67,8 +67,9 @@ The check sends one log for each public address it finds, at most once a day for
 
 | Attribute | Description |
 | --- | --- |
-| `vpndetection.is_vpn`, `vpndetection.is_tor`, `vpndetection.is_relay`, `vpndetection.is_bot` | Every answer. |
-| `vpndetection.is_resproxy`, `vpndetection.is_dcproxy`, `vpndetection.is_mobproxy`, `vpndetection.is_ispproxy`, `vpndetection.is_pubproxy`, `vpndetection.is_hosting`, `vpndetection.is_cdn` | Paid plans. |
+| `vpndetection.is_tor`, `vpndetection.is_relay` | Every answer. |
+| `vpndetection.is_vpn` | Answers to a lookup with a key. |
+| `vpndetection.is_resproxy`, `vpndetection.is_dcproxy`, `vpndetection.is_mobproxy`, `vpndetection.is_ispproxy`, `vpndetection.is_pubproxy`, `vpndetection.is_hosting`, `vpndetection.is_cdn`, `vpndetection.is_bot` | Paid plans. |
 | `vpndetection.vpn.provider_name`, `vpndetection.hosting.provider_name`, ... | The provider behind each detection, on paid plans. |
 | `vpndetection.partial` | `true` when the plan did not check for proxies, hosting and CDNs, so a missing flag never reads as a clean address. |
 | `vpndetection.location`, `vpndetection.asn`, `vpndetection.hostname` | Where the address is, the network that announces it, and its reverse DNS name. |
