@@ -50,7 +50,7 @@ def test_keyless_run_logs_each_new_public_address(dd_run_check, agent, apis, clo
     assert logs[0]['network'] == {'client': {'ip': TOR}}
     assert logs[0]['timestamp'] == START * 1000
     assert logs[0]['vpndetection']['is_tor'] is True
-    assert logs[0]['vpndetection']['tor'] == {'confidence': 'high', 'last_seen': '2026-11-21'}
+    assert logs[0]['vpndetection']['tor'] == {'confidence': 'high', 'last_seen': '2026-12-29'}
     assert logs[0]['vpndetection']['partial'] is True
     assert 'relay' not in logs[0]['vpndetection']
 

@@ -4,7 +4,6 @@
   "is_vpn": true,
   "is_relay": false,
   "is_tor": false,
-  "is_bot": false,
   "is_anycast": false,
   "relay": {},
   "tor": {},
@@ -24,7 +23,6 @@
     "asn": 9009,
     "name": "M247 Europe SRL",
     "domain": "m247global.com",
-    "type": "hosting",
     "prefix": "146.70.116.0/24",
     "country": "RO",
     "rpki_status": "not_found"

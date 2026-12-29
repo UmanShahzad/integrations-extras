@@ -4,14 +4,13 @@
   "is_vpn": false,
   "is_relay": false,
   "is_tor": true,
-  "is_bot": false,
   "is_anycast": false,
   "relay": {},
   "tor": {
     "provider": "",
     "provider_name": "",
     "confidence": "high",
-    "last_seen": "2026-11-21"
+    "last_seen": "2026-12-29"
   },
   "location": {
     "continent": "EU",
@@ -29,7 +28,6 @@
     "asn": 60729,
     "name": "Stiftung Erneuerbare Freiheit",
     "domain": "zwiebelfreunde.de",
-    "type": "hosting",
     "prefix": "185.220.101.0/24",
     "country": "DE",
     "rpki_status": "valid"

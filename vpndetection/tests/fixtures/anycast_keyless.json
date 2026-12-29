@@ -4,7 +4,6 @@
   "is_vpn": false,
   "is_relay": false,
   "is_tor": false,
-  "is_bot": false,
   "is_anycast": true,
   "relay": {},
   "tor": {},
@@ -24,7 +23,6 @@
     "asn": 13335,
     "name": "Cloudflare, Inc.",
     "domain": "cloudflare.com",
-    "type": "hosting",
     "prefix": "2606:4700:4700::/48",
     "country": "US",
     "rpki_status": "valid"
