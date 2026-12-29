@@ -14,6 +14,8 @@ It works without a VPNDetection API key, with Tor and relay detection, each addr
 
 For Agent v7.21+ / v6.21+, follow the instructions below to install the VPNDetection check on your host. See [Use Community Integrations][4] to install with the Docker Agent or earlier versions of the Agent.
 
+Install it on one Agent only. Each Agent remembers just the addresses it looked up itself, so a second one looks up and logs all of them again. It can't run as a cluster check, because the Agent ignores the `logs` section of those.
+
 1. Run the following command to install the Agent integration:
 
    ```shell
@@ -54,6 +56,22 @@ For Agent v7.21+ / v6.21+, follow the instructions below to install the VPNDetec
 ### Validation
 
 [Run the Agent's status subcommand][11] and look for `vpndetection` under the Checks section. Within a few minutes, logs from `source:vpndetection` appear in the [Log Explorer][12].
+
+## Uninstallation
+
+1. Remove the integration from the Agent it runs on:
+
+   ```shell
+   datadog-agent integration remove datadog-vpndetection
+   ```
+
+2. Delete the `vpndetection.d/` folder from the Agent's `conf.d/` folder.
+
+3. [Restart the Agent][10].
+
+4. Revoke the [application key][6] you made for the check, and delete its key in [VPNDetection][14] if nothing else uses it.
+
+The logs it already sent stay in Datadog for as long as you keep logs.
 
 ## Data Collected
 
@@ -105,3 +123,4 @@ Need help? Contact [VPNDetection support][13].
 [11]: https://docs.datadoghq.com/agent/guide/agent-commands/#agent-status-and-information
 [12]: https://app.datadoghq.com/logs?query=source%3Avpndetection
 [13]: mailto:support@vpndetection.io
+[14]: https://app.vpndetection.io
